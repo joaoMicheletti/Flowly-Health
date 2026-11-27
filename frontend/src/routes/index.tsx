@@ -18,6 +18,8 @@ import { ProtectedRoute } from './protected-route';
 
 import {UsersPage} from '@/pages/users';
 
+import { ClinicalDocumentsPage } from '@/pages/clinical-documents';
+
 export function AppRoutes() {
   return (
     <BrowserRouter>
@@ -50,6 +52,12 @@ export function AppRoutes() {
               path="/users"
               element={<UsersPage />}
             />
+
+            <Route
+              path="/clinical-documents"
+              element={<ClinicalDocumentsPage />}
+            />
+
           </Route>
         </Route>
       </Routes>

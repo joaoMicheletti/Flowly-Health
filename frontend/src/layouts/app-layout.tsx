@@ -3,7 +3,7 @@ import {
   Users,
   CalendarDays,
   LogOut,
-  UserCog,
+  FileText,
 } from 'lucide-react';
 
 import {
@@ -77,6 +77,16 @@ export function AppLayout() {
 
             Consultas
           </Link>
+
+          {user.role === 'DOCTOR' && (
+            <Link
+              to="/clinical-documents"
+              className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-slate-800"
+            >
+              <FileText size={20} />
+              Documentos Clínicos
+            </Link>
+          )}
 
           {user && user.role === 'ADMIN' && (
             <Link

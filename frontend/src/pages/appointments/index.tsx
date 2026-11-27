@@ -1,3 +1,4 @@
+import type { ChangeEvent } from 'react';
 import { useEffect, useState } from 'react';
 
 import moment from 'moment';
@@ -169,7 +170,7 @@ export function AppointmentsPage() {
 
     setSelectedAppointment(null);
   }
-
+  /**funcção para o futuro: 
   async function moveAppointment({
     event,
     start,
@@ -188,6 +189,7 @@ export function AppointmentsPage() {
       console.error(error);
     }
   }
+    */
 
   function eventStyleGetter(
     event: CalendarEvent,
@@ -537,7 +539,7 @@ export function AppointmentsPage() {
           <Input
             type="datetime-local"
             value={date}
-            onChange={(e) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setDate(e.target.value)
             }
           />

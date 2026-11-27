@@ -18,19 +18,14 @@ interface Patient {
 
 interface TimelineItem {
   type: string;
-
   date: string;
-
-  user: string;
-
+  user?: {
+    name?: string;
+  } | null;
   status?: string;
-
   appointmentType?: string;
-
   diagnosis?: string | null;
-
   chiefComplaint?: string | null;
-
   notes?: string | null;
 }
 
@@ -56,7 +51,7 @@ export function PatientsPage() {
     const [prescription, setPrescription,] = useState('');
     const [returnDate, setReturnDate,] = useState('');
     const [notes, setNotes,] = useState('');
-    const [timeline, setTimeline] = useState([]);
+    const [timeline, setTimeline] = useState<TimelineItem[]>([]);
     
 
     useEffect(() => {
@@ -69,7 +64,6 @@ export function PatientsPage() {
       };
     }, [search]);
 
-  const itemsPerPage = 5;
 
   async function loadPatients() {
     try {
