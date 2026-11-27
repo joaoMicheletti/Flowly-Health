@@ -10,7 +10,7 @@ import { MedicalRecordsModule } from './modules/medical-records/medical-records.
 import { PrescriptionsModule } from './modules/prescriptions/prescriptions.module';
 import { AttendanceDeclarationsModule } from './modules/attendance-declarations/attendance-declarations.module';
 import { MedicalCertificatesModule } from './modules/medical-certificates/medical-certificates.module';
-
+import { ClinicsModule } from './modules/clinics/clinics.module';
 @Module({
   imports: [
     PrismaModule, 
@@ -23,6 +23,7 @@ import { MedicalCertificatesModule } from './modules/medical-certificates/medica
     PrescriptionsModule,
     AttendanceDeclarationsModule,
     MedicalCertificatesModule,
+    ClinicsModule,
   ],
   controllers: [],
 })
