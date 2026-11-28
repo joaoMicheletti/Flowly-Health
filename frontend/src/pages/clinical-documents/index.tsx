@@ -8,9 +8,16 @@ import {
   ArrowLeft,
   Plus,
   Trash2,
+  Download,
 } from 'lucide-react';
+
 import { toast } from 'sonner';
 import { api } from '@/services/api';
+import { generateAttendanceDeclarationPdf } from '@/utils/generate-attendance-declaration-pdf';
+
+import { generateMedicalCertificatePdf } from '@/utils/generate-medical-certificate-pdf';
+
+import { generatePrescriptionPdf } from '@/utils/generate-prescription-pdf';
 
 type DocumentType = 'prescriptions' | 'attendance' | 'certificates';
 
@@ -31,11 +38,32 @@ interface PrescriptionItem {
   instructions: string;
 }
 
+interface PrescriptionHistoryItem {
+  medicationName: string;
+  presentation: string | null;
+  concentration: string | null;
+  dose: string;
+  route: string;
+  frequency: string;
+  duration: string;
+  quantity: string;
+  instructions: string | null;
+}
+
 interface Prescription {
   id: string;
   issuedAt: string;
+  status: string;
   notes?: string | null;
-  items: PrescriptionItem[];
+  items: PrescriptionHistoryItem[];
+  patient: {
+    name: string;
+  };
+  user: {
+    name: string;
+    crm: string | null;
+    crmUf: string | null;
+  };
 }
 
 interface AttendanceDeclaration {
@@ -68,6 +96,22 @@ interface MedicalCertificate {
     crm: string | null;
     crmUf: string | null;
   };
+}
+
+interface Clinic {
+  id?: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  cnpj?: string | null;
+  zipCode?: string | null;
+  street?: string | null;
+  number?: string | null;
+  complement?: string | null;
+  neighborhood?: string | null;
+  city?: string | null;
+  state?: string | null;
+  logoUrl?: string | null;
 }
 
 const documentTypes = [
@@ -113,6 +157,7 @@ export function ClinicalDocumentsPage() {
   const [attendanceDeclarations, setAttendanceDeclarations] =
   useState<AttendanceDeclaration[]>([]);
 
+
   const [attendanceStartAt, setAttendanceStartAt] = useState('');
   const [attendanceEndAt, setAttendanceEndAt] = useState('');
 
@@ -131,8 +176,11 @@ export function ClinicalDocumentsPage() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const [clinic, setClinic] = useState<Clinic | null>(null);
+
   useEffect(() => {
     loadPatients();
+    loadClinic();
   }, []);
 
   async function loadPatients() {
@@ -482,6 +530,67 @@ export function ClinicalDocumentsPage() {
     );
   }
 
+  async function loadClinic() {
+    try {
+      const response = await api.get('/clinics/me');
+      setClinic(response.data);
+    } catch {
+      toast.error('Não foi possível carregar os dados da clínica.');
+    }
+  }
+
+  async function handleGenerateAttendancePdf(
+    declaration: AttendanceDeclaration,
+  ) {
+    if (!clinic) {
+      toast.error('Os dados da clínica ainda não foram carregados.');
+      return;
+    }
+
+    try {
+      await generateAttendanceDeclarationPdf(clinic, declaration);
+      toast.success('PDF gerado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao gerar PDF:', error);
+      toast.error('Não foi possível gerar o PDF.');
+    }
+  }
+
+  async function handleGenerateMedicalCertificatePdf(
+    certificate: MedicalCertificate,
+  ) {
+    if (!clinic) {
+      toast.error('Os dados da clínica ainda não foram carregados.');
+      return;
+    }
+
+    try {
+      await generateMedicalCertificatePdf(clinic, certificate);
+      toast.success('Atestado médico gerado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao gerar atestado médico:', error);
+      toast.error('Não foi possível gerar o atestado médico.');
+    }
+  }
+
+  async function handleGeneratePrescriptionPdf(
+    prescription: Prescription,
+  ) {
+    if (!clinic) {
+      toast.error('Os dados da clínica ainda não foram carregados.');
+      return;
+    }
+
+    try {
+      await generatePrescriptionPdf(clinic, prescription);
+      toast.success('Prescrição médica gerada com sucesso!');
+    } catch (error) {
+      console.error('Erro ao gerar prescrição:', error);
+      toast.error('Não foi possível gerar a prescrição médica.');
+    }
+  }
+
+
   return (
     <div className="min-h-screen bg-slate-100 p-8">
       <button
@@ -678,6 +787,16 @@ export function ClinicalDocumentsPage() {
                             : ''}
                         </p>
                       )}
+
+                      <button
+                      type="button"
+                      onClick={() => handleGenerateMedicalCertificatePdf(certificate)}
+                      disabled={!clinic}
+                      className="mt-4 flex items-center gap-2 rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Download size={16} />
+                      Gerar PDF
+                    </button>
                     </div>
                   </div>
                 ))}
@@ -813,6 +932,17 @@ export function ClinicalDocumentsPage() {
                             : ''}
                         </p>
                       )}
+                      
+                      <button
+                        type="button"
+                        onClick={() => handleGenerateAttendancePdf(declaration)}
+                        disabled={!clinic}
+                        className="mt-4 flex items-center gap-2 rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Download size={16} />
+                        Gerar PDF
+                      </button>
+
                     </div>
                   </div>
                 ))}
@@ -987,6 +1117,7 @@ export function ClinicalDocumentsPage() {
                   </div>
                 </div>
               ))}
+
             </div>
 
             <button
@@ -1063,6 +1194,18 @@ export function ClinicalDocumentsPage() {
                         Observações: {prescription.notes}
                       </p>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleGeneratePrescriptionPdf(prescription)}
+                      disabled={!clinic}
+                      className="mt-4 flex items-center gap-2 rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Download size={16} />
+                      Gerar PDF
+                    </button>
+
+                    
                   </div>
                 ))}
               </div>
