@@ -4,6 +4,7 @@ import {
   CalendarDays,
   LogOut,
   FileText,
+  Settings,
 } from 'lucide-react';
 
 import {
@@ -78,6 +79,16 @@ export function AppLayout() {
             Consultas
           </Link>
 
+          {user.role === 'ADMIN' && (
+            <Link
+              to="/clinic-settings"
+              className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-slate-800"
+            >
+              <Settings size={20} />
+              Configurações da Clínica
+            </Link>
+          )}
+
           {user.role === 'DOCTOR' && (
             <Link
               to="/clinical-documents"
@@ -97,6 +108,8 @@ export function AppLayout() {
               Usuários
             </Link>
           )}
+
+          
 
           <button
             onClick={handleLogout}

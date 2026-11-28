@@ -20,6 +20,8 @@ import {UsersPage} from '@/pages/users';
 
 import { ClinicalDocumentsPage } from '@/pages/clinical-documents';
 
+import { ClinicSettingsPage } from '@/pages/clinic-settings';
+
 export function AppRoutes() {
   return (
     <BrowserRouter>
@@ -56,6 +58,11 @@ export function AppRoutes() {
             <Route
               path="/clinical-documents"
               element={<ClinicalDocumentsPage />}
+            />
+
+            <Route
+              path="/clinic-settings"
+              element={<ClinicSettingsPage />}
             />
 
           </Route>
